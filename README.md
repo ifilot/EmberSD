@@ -10,6 +10,8 @@ EmberSD is a single-window Rust and egui utility for flashing and backing up one
 
 ![EmberSD image selection](docs/EmberSD.png)
 
+The header shows the installed version. Open [About](docs/About.png) for the developer, license and GitHub link. Close it with Escape or the Close button.
+
 ## Downloads
 
 Get [the latest release](https://github.com/ifilot/EmberSD/releases/latest) and its SHA-256 checksums.

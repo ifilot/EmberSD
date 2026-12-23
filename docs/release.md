@@ -1,4 +1,12 @@
-EmberSD is a compact SD card flasher and backup utility for Windows and macOS. It supports IMG, ISO, ZIP, GZ, XZ and ZST images, with read-back verification and optional ejection.
+## What's new in v0.2.0
+
+- See the running version beside the EmberSD logo.
+- Open **About** to find the developer, license, Rust and egui details, and a link to the project on GitHub.
+- Press Escape, click Close, or click outside the dialog to return to your current step.
+
+The flash, backup and verification routines are unchanged from v0.1.0.
+
+## Downloads
 
 | Platform | Download |
 | --- | --- |

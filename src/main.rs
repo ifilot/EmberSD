@@ -52,6 +52,8 @@ use std::{
 };
 use transfer::{Card, Event, Job};
 const SIZE: Vec2 = vec2(560., 420.);
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 const INK: Color32 = Color32::from_rgb(28, 36, 55);
 const MUTED: Color32 = Color32::from_rgb(95, 107, 130);
 const RED: Color32 = Color32::from_rgb(222, 66, 34);
@@ -176,6 +178,7 @@ fn scan_drives() -> anyhow::Result<DriveScan> {
 }
 struct App {
     icons: Vec<TextureHandle>,
+    about_open: bool,
     backup: bool,
     step: usize,
     path: Option<PathBuf>,
@@ -225,6 +228,7 @@ impl App {
         let resume = args.len() == 6 && args[1] == "--review" && elevated_windows();
         Self {
             icons,
+            about_open: false,
             backup: resume && args[3] == "true",
             step: if resume { 1 } else { 0 },
             path: resume.then(|| PathBuf::from(&args[5])),
@@ -344,6 +348,7 @@ impl App {
             }
         }
         if self.done.is_none()
+            && !self.about_open
             && !self.backup
             && let Some(p) = ctx.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone()))
         {
@@ -353,6 +358,10 @@ impl App {
     fn header(&mut self, ui: &mut Ui) {
         self.icon(ui, 0, 20., 14., 32.);
         label(ui, 60., 30., "EmberSD", 23., INK);
+        label(ui, 166., 32., format!("v{VERSION}"), 15., MUTED);
+        if self.job.is_none() && button(ui, rect(274., 12., 76., 36.), "About", false, true) {
+            self.about_open = true;
+        }
         let busy = self.job.is_some() || self.done.is_some();
         if !busy {
             ui.painter().rect_filled(rect(362., 12., 178., 36.), 12, BG);
@@ -434,6 +443,68 @@ impl App {
                 self.error.clear();
                 self.confirmed = false
             }
+        }
+    }
+    fn about(&mut self, ctx: &Context) {
+        let modal = Modal::new(Id::new("about"))
+            .backdrop_color(Color32::from_rgba_unmultiplied(20, 26, 48, 96))
+            .frame(Frame::new().fill(WHITE).corner_radius(16).inner_margin(24))
+            .show(ctx, |ui| {
+                ui.set_width(310.);
+                ui.horizontal(|ui| {
+                    ui.image((self.icons[0].id(), Vec2::splat(48.)));
+                    ui.add_space(4.);
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new("EmberSD").size(23.).color(INK));
+                        ui.label(
+                            RichText::new(format!("Version {VERSION}"))
+                                .size(15.)
+                                .color(MUTED),
+                        );
+                    });
+                });
+                ui.add_space(12.);
+                ui.label(
+                    RichText::new("Flash, verify and back up SD cards and removable USB drives.")
+                        .size(16.)
+                        .color(INK),
+                );
+                ui.add_space(10.);
+                ui.separator();
+                ui.add_space(8.);
+                Grid::new("about-details")
+                    .spacing(vec2(24., 7.))
+                    .show(ui, |ui| {
+                        for (name, value) in [
+                            ("Developer", "ifilot"),
+                            ("Built with", "Rust and egui"),
+                            ("License", env!("CARGO_PKG_LICENSE")),
+                        ] {
+                            ui.label(RichText::new(name).size(15.).color(MUTED));
+                            ui.label(RichText::new(value).size(15.).color(INK));
+                            ui.end_row();
+                        }
+                    });
+                ui.add_space(18.);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().interact_size.y = 35.;
+                    ui.visuals_mut().hyperlink_color = Color32::from_rgb(50, 83, 180);
+                    ui.hyperlink_to(RichText::new("View on GitHub").size(15.), REPOSITORY);
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.add_sized(
+                            [92., 35.],
+                            Button::new(RichText::new("Close").size(16.).color(WHITE))
+                                .fill(RED)
+                                .corner_radius(8),
+                        )
+                        .clicked()
+                    })
+                    .inner
+                })
+                .inner
+            });
+        if modal.inner || modal.should_close() {
+            self.about_open = false;
         }
     }
     fn image(&mut self, ui: &mut Ui) {
@@ -866,6 +937,9 @@ impl eframe::App for App {
                     );
                 }
             });
+        if self.about_open {
+            self.about(ctx);
+        }
     }
 }
 fn main() -> eframe::Result {
