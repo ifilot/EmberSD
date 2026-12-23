@@ -1,5 +1,11 @@
 # EmberSD
 
+[![Version](https://img.shields.io/github/v/release/ifilot/EmberSD)](https://github.com/ifilot/EmberSD/releases/latest)
+[![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![GitHub Actions](https://github.com/ifilot/EmberSD/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ifilot/EmberSD/actions/workflows/build.yml)
+[![License GPL-3.0](https://img.shields.io/github/license/ifilot/EmberSD)](LICENSE)
+[![AI disclosure — Design 3, Implementation 4, Tests 4, Documentation 4, full human review](https://ifilot.github.io/ai-disclosure/badges/v1/full/D3-I4-T4-C4.svg)](https://ifilot.github.io/ai-disclosure/v1/?scores=D3-I4-T4-C4&review=full)
+
 EmberSD is a single-window Rust and egui utility for flashing and backing up one removable SD or USB drive at a time on x64 Windows and macOS 12 or later (Apple Silicon and Intel).
 
 ![EmberSD image selection](docs/EmberSD.png)
