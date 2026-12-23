@@ -1,0 +1,8 @@
+/target/
+/dist/
+.DS_Store
+Thumbs.db
+*.p12
+*.pfx
+.env
+.env.*
